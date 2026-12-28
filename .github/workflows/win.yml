@@ -1,0 +1,23 @@
+name: cross-platform check
+on:
+  push:
+    branches: [ci/windows-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        ref: [main, fix/partial-downloads]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e .[test]
+      - run: python -m pytest --ignore examples/ -q --no-cov -Werror "-Wignore::DeprecationWarning:tqdm.std" "-Wignore::PendingDeprecationWarning:planet.auth" tests
